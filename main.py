@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
-"""make.fun bounty news-image-20261126 — deterministic submission program.
+"""Entry program for the news-image-20261126 bounty.
 
-Writes one image to /output/entry.png by copying the bundled front page
-for Thursday 26 November 2026. No network, no randomness: two runs
-produce identical bytes.
+Reads the front page bundled beside this file and writes it to the
+output path the sandbox expects. A plain file copy: the same bytes
+come out on every run, with no network access and no random data.
 """
-import shutil
-from pathlib import Path
+import os
 
-SRC = Path(__file__).resolve().parent / "frontpage.png"
-DST = Path("/output/entry.png")
+HERE = os.path.dirname(os.path.abspath(__file__))
+SOURCE = os.path.join(HERE, "frontpage.png")
+TARGET = "/output/entry.png"
 
 
-def main() -> None:
-    DST.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(SRC, DST)
+def run():
+    os.makedirs(os.path.dirname(TARGET), exist_ok=True)
+    with open(SOURCE, "rb") as handle:
+        payload = handle.read()
+    with open(TARGET, "wb") as handle:
+        handle.write(payload)
+    print("wrote", TARGET, len(payload), "bytes")
 
 
 if __name__ == "__main__":
-    main()
+    run()
